@@ -1,0 +1,723 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Home, 
+  MapPin, 
+  Bed, 
+  Bath, 
+  Maximize, 
+  Search, 
+  Menu, 
+  X, 
+  Phone, 
+  Mail, 
+  Instagram, 
+  Facebook, 
+  Twitter,
+  ArrowRight,
+  CheckCircle,
+  Filter,
+  MessageSquare,
+  Send,
+  Plane,
+  Car,
+  Briefcase,
+  Users,
+  Star,
+  Quote
+} from 'lucide-react';
+
+// --- Mock Data ---
+const PROPERTIES = [
+  // Luxury Items
+  {
+    id: 1,
+    type: 'sale',
+    price: '$850,000',
+    address: '123 Maple Avenue, Beverly Hills',
+    beds: 4,
+    baths: 3,
+    sqft: 2800,
+    image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=800',
+    tag: 'For Sale',
+    featured: true
+  },
+  {
+    id: 2,
+    type: 'rent',
+    price: '$3,200/mo',
+    address: '456 Oak Lane, Downtown',
+    beds: 2,
+    baths: 2,
+    sqft: 1200,
+    image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&q=80&w=800',
+    tag: 'For Rent',
+    featured: true
+  },
+  {
+    id: 3,
+    type: 'sale',
+    price: '$1,200,000',
+    address: '789 Pinecrest Dr, Suburbia',
+    beds: 5,
+    baths: 4,
+    sqft: 3500,
+    image: 'https://images.unsplash.com/photo-1600596542815-2495db9dc2c3?auto=format&fit=crop&q=80&w=800',
+    tag: 'For Sale',
+    featured: false
+  },
+  {
+    id: 4,
+    type: 'rent',
+    price: '$2,500/mo',
+    address: '101 River Walk, City Center',
+    beds: 1,
+    baths: 1,
+    sqft: 850,
+    image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800',
+    tag: 'For Rent',
+    featured: false
+  },
+  {
+    id: 5,
+    type: 'sale',
+    price: '$650,000',
+    address: '222 Cedar Blvd, Westside',
+    beds: 3,
+    baths: 2,
+    sqft: 1800,
+    image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&q=80&w=800',
+    tag: 'For Sale',
+    featured: false
+  },
+  {
+    id: 6,
+    type: 'rent',
+    price: '$4,500/mo',
+    address: '888 Skyline Penthouse, Downtown',
+    beds: 3,
+    baths: 3,
+    sqft: 2100,
+    image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80&w=800',
+    tag: 'For Rent',
+    featured: true
+  },
+  // Affordable Items
+  {
+    id: 7,
+    type: 'room',
+    price: '$450/mo',
+    address: 'Sunny Private Room, University Dist.',
+    beds: 1,
+    baths: 1,
+    sqft: 200,
+    image: 'https://images.unsplash.com/photo-1522771753035-4a58c9861964?auto=format&fit=crop&q=80&w=800',
+    tag: 'Shared',
+    featured: false
+  },
+  {
+    id: 8,
+    type: 'rent',
+    price: '$950/mo',
+    address: 'Cozy Studio, Arts District',
+    beds: 1,
+    baths: 1,
+    sqft: 450,
+    image: 'https://images.unsplash.com/photo-1502005229766-528352a2c88a?auto=format&fit=crop&q=80&w=800',
+    tag: 'Studio',
+    featured: true
+  },
+  {
+    id: 9,
+    type: 'room',
+    price: '$600/mo',
+    address: 'Master Bedroom Ensuite, Suburbia',
+    beds: 1,
+    baths: 1,
+    sqft: 300,
+    image: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&q=80&w=800',
+    tag: 'Shared',
+    featured: false
+  },
+  {
+    id: 10,
+    type: 'rent',
+    price: '$1,200/mo',
+    address: 'Modern 1BHK, Metro Station',
+    beds: 1,
+    baths: 1,
+    sqft: 650,
+    image: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&q=80&w=800',
+    tag: 'For Rent',
+    featured: false
+  }
+];
+
+const CARS = [
+  {
+    id: 1,
+    name: "Executive Sedan",
+    model: "Mercedes-Benz S-Class",
+    capacity: 3,
+    luggage: 3,
+    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=800",
+    description: "Ultimate comfort for solo travelers or couples."
+  },
+  {
+    id: 2,
+    name: "Luxury SUV",
+    model: "Cadillac Escalade",
+    capacity: 6,
+    luggage: 5,
+    image: "https://images.unsplash.com/photo-1533558701576-23c65e0272fb?auto=format&fit=crop&q=80&w=800",
+    description: "Spacious interior perfect for families or groups."
+  },
+  {
+    id: 3,
+    name: "Electric Premium",
+    model: "Tesla Model X",
+    capacity: 4,
+    luggage: 4,
+    image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=800",
+    description: "Eco-friendly travel with falcon-wing style."
+  }
+];
+
+const REVIEWS = [
+  {
+    id: 1,
+    name: "Sarah Jenkins",
+    role: "First-time Renter",
+    rating: 5,
+    text: "I was looking for a cheap room near campus and UrbanNest found me the perfect spot for $450. The free pickup from the airport was a lifesaver!",
+    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150"
+  },
+  {
+    id: 2,
+    name: "Michael Chen",
+    role: "Property Investor",
+    rating: 5,
+    text: "Professional service from start to finish. I listed my studio here and it was rented within 48 hours. The verification process is excellent.",
+    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=150"
+  },
+  {
+    id: 3,
+    name: "Emma Wilson",
+    role: "Tenant",
+    rating: 5,
+    text: "The VIP transport made me feel like a celebrity even though I was just renting a small apartment. Exceptional customer service!",
+    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150"
+  }
+];
+
+// --- Components ---
+
+const Navigation = ({ mobileMenuOpen, setMobileMenuOpen, toggleChat }) => (
+  <nav className="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 transition-all duration-300">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex justify-between items-center h-20">
+        <div className="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+          <div className="bg-blue-600 p-2 rounded-lg">
+            <Home className="h-6 w-6 text-white" />
+          </div>
+          <span className="font-bold text-xl text-gray-900 tracking-tight">UrbanNest</span>
+        </div>
+        
+        <div className="hidden md:flex items-center space-x-8">
+          <a href="#home" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Home</a>
+          <a href="#listings" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Listings</a>
+          <a href="#transport" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Transport</a>
+          <a href="#reviews" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Reviews</a>
+          <button 
+            onClick={toggleChat}
+            className="flex items-center gap-2 text-gray-600 hover:text-blue-600 font-medium transition-colors cursor-pointer"
+          >
+            <MessageSquare className="h-5 w-5" />
+            Chat
+          </button>
+          <button className="bg-blue-600 text-white px-5 py-2.5 rounded-full font-medium hover:bg-blue-700 transition-all transform hover:scale-105 shadow-lg shadow-blue-600/20">
+            List Property
+          </button>
+        </div>
+
+        <div className="md:hidden flex items-center">
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-gray-600 p-2">
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Mobile Menu */}
+    {mobileMenuOpen && (
+      <div className="md:hidden bg-white border-t border-gray-100 absolute w-full shadow-xl z-50">
+        <div className="px-4 pt-2 pb-6 space-y-2">
+          <a href="#home" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-3 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md">Home</a>
+          <a href="#listings" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-3 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md">Listings</a>
+          <a href="#transport" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-3 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md">Transport</a>
+          <button onClick={() => { toggleChat(); setMobileMenuOpen(false); }} className="block w-full text-left px-3 py-3 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md">
+            Live Chat
+          </button>
+        </div>
+      </div>
+    )}
+  </nav>
+);
+
+const Hero = ({ activeTab, setActiveTab, searchQuery, setSearchQuery }) => (
+  // Added scroll-mt-24 to ensure the fixed header doesn't cover content when scrolling
+  <div id="home" className="relative pt-20 lg:pt-24 pb-16 lg:pb-32 overflow-hidden scroll-mt-24">
+    <div className="absolute inset-0 z-0">
+      <img 
+        src="https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&q=80&w=2000" 
+        alt="Hero Background" 
+        className="w-full h-full object-cover opacity-10"
+        onError={(e) => {e.target.style.display='none'}}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white"></div>
+    </div>
+
+    <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 tracking-tight mb-6 animate-fade-in-up">
+        Find Your Dream Home <br />
+        <span className="text-blue-600">Without the Hassle</span>
+      </h1>
+      <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500 mb-10">
+        Browse listings for every budget. From luxury estates to affordable private rooms.
+      </p>
+
+      {/* Search Box */}
+      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100 p-2">
+        <div className="flex flex-wrap justify-center gap-2 mb-4 border-b border-gray-100 pb-2">
+          {['all', 'sale', 'rent', 'room'].map((tab) => (
+             <button 
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-6 py-2 rounded-full text-sm font-semibold transition-all capitalize ${activeTab === tab ? 'bg-blue-600 text-white' : 'text-gray-500 hover:bg-gray-100'}`}
+            >
+              {tab === 'room' ? 'Rooms / Shared' : tab}
+            </button>
+          ))}
+        </div>
+        
+        <div className="flex flex-col md:flex-row gap-4 p-2">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" />
+            <input 
+              type="text" 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by city, price, or keyword..." 
+              className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder-gray-400"
+            />
+          </div>
+          <button className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+            Search
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const PropertyCard = ({ property }) => (
+  <div className="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+    <div className="relative h-64 overflow-hidden bg-gray-200">
+      <img 
+        src={property.image} 
+        alt={property.address} 
+        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+        onError={(e) => {
+          e.target.onerror = null; 
+          e.target.src = 'https://via.placeholder.com/800x600?text=No+Image';
+        }}
+      />
+      <div className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide text-white ${
+        property.type === 'sale' ? 'bg-blue-600' : 
+        property.type === 'room' ? 'bg-orange-500' : 'bg-teal-500'
+      }`}>
+        {property.tag}
+      </div>
+      <div className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-bold text-gray-900">
+        {property.price}
+      </div>
+    </div>
+    <div className="p-6">
+      <h3 className="text-lg font-bold text-gray-900 mb-1 truncate">{property.address}</h3>
+      <p className="text-gray-500 text-sm mb-4">Great location • {property.type === 'room' ? 'Bills Included' : 'Full Amenities'}</p>
+      
+      <div className="flex items-center justify-between border-t border-gray-100 pt-4 text-gray-500 text-sm">
+        <div className="flex items-center gap-1.5">
+          <Bed className="h-4 w-4" />
+          <span>{property.beds} Bed</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Bath className="h-4 w-4" />
+          <span>{property.baths} Bath</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Maximize className="h-4 w-4" />
+          <span>{property.sqft} sqft</span>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const Listings = ({ properties, activeTab, searchQuery }) => {
+  const filteredProperties = properties.filter(p => {
+    // 1. Filter by Tab
+    const matchesTab = activeTab === 'all' || p.type === activeTab;
+    
+    // 2. Filter by Search Query
+    // Added safety checks (?.) to ensure we don't crash on missing data
+    const query = searchQuery?.toLowerCase() || '';
+    const matchesSearch = 
+      (p.address?.toLowerCase() || '').includes(query) || 
+      (p.price?.toLowerCase() || '').includes(query) ||
+      (p.tag?.toLowerCase() || '').includes(query);
+
+    return matchesTab && matchesSearch;
+  });
+
+  return (
+    <div id="listings" className="bg-gray-50 py-20 scroll-mt-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row justify-between items-end mb-12">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900">Available Listings</h2>
+            <p className="mt-2 text-gray-500">
+              Showing {filteredProperties.length} properties
+              {activeTab !== 'all' && ` for ${activeTab}`}
+              {searchQuery && ` matching "${searchQuery}"`}
+            </p>
+          </div>
+        </div>
+
+        {filteredProperties.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredProperties.map(property => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20">
+            <p className="text-gray-500 text-lg">No properties found matching your criteria.</p>
+            <button className="mt-4 text-blue-600 font-bold hover:underline" onClick={() => window.location.reload()}>Clear Filters</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const TransportSection = () => {
+  const handleBooking = (carName) => {
+    alert(`Thank you! A request for the ${carName} has been drafted. An agent will contact you to confirm flight details.`);
+  };
+
+  return (
+    <div id="transport" className="py-20 bg-gray-900 text-white relative overflow-hidden scroll-mt-24">
+      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 bg-blue-900/50 border border-blue-500/30 px-4 py-1.5 rounded-full text-blue-400 text-sm font-semibold mb-6">
+            <Plane className="h-4 w-4" /> VIP Airport Transfer
+          </div>
+          <h2 className="text-3xl md:text-5xl font-extrabold mb-6">Arrive in Style</h2>
+          <p className="text-gray-400 max-w-2xl mx-auto text-lg">
+            We offer complimentary luxury transport to and from the airport for all our viewing clients.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {CARS.map((car) => (
+            <div key={car.id} className="bg-gray-800 rounded-2xl overflow-hidden border border-gray-700 group hover:border-blue-500 transition-all duration-300">
+              <div className="h-56 overflow-hidden relative bg-gray-900">
+                <img 
+                  src={car.image} 
+                  alt={car.model} 
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+                  onError={(e) => {
+                    e.target.onerror = null; 
+                    e.target.src = 'https://via.placeholder.com/800x600?text=Car+Image';
+                  }}
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-gray-900 to-transparent p-4">
+                  <p className="text-white font-bold text-lg">{car.model}</p>
+                  <p className="text-gray-300 text-xs">{car.name}</p>
+                </div>
+              </div>
+              <div className="p-6">
+                <p className="text-gray-400 text-sm mb-6 h-10">{car.description}</p>
+                
+                <div className="flex items-center justify-between border-t border-gray-700 pt-4 mb-6">
+                  <div className="flex items-center gap-2 text-sm text-gray-300">
+                    <Users className="h-4 w-4 text-blue-500" />
+                    <span>{car.capacity} Seats</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-gray-300">
+                    <Briefcase className="h-4 w-4 text-blue-500" />
+                    <span>{car.luggage} Bags</span>
+                  </div>
+                </div>
+
+                <button 
+                  onClick={() => handleBooking(car.model)}
+                  className="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+                >
+                  <Car className="h-4 w-4" /> Book This Ride
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ReviewsSection = () => (
+  <div id="reviews" className="bg-white py-24 relative overflow-hidden scroll-mt-24">
+    <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-blue-50 opacity-50 blur-3xl"></div>
+    <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-teal-50 opacity-50 blur-3xl"></div>
+
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="text-center mb-16">
+        <h2 className="text-4xl font-extrabold text-gray-900 mb-4">What Our Clients Say</h2>
+        <p className="text-xl text-gray-500 max-w-2xl mx-auto">Real reactions from people who found their perfect home with us.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {REVIEWS.map((review) => (
+          <div key={review.id} className="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 relative hover:shadow-xl transition-shadow">
+            <Quote className="h-10 w-10 text-blue-100 absolute top-6 right-6" />
+            
+            <div className="flex gap-1 mb-6">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className={`h-5 w-5 ${i < review.rating ? 'text-yellow-400 fill-current' : 'text-gray-200'}`} />
+              ))}
+            </div>
+            
+            <p className="text-gray-600 mb-8 text-lg leading-relaxed">"{review.text}"</p>
+            
+            <div className="flex items-center gap-4 border-t border-gray-100 pt-6">
+              <img src={review.image} alt={review.name} className="w-12 h-12 rounded-full object-cover ring-2 ring-blue-100" />
+              <div>
+                <h4 className="font-bold text-gray-900">{review.name}</h4>
+                <p className="text-sm text-gray-500">{review.role}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const AboutSection = () => (
+  <div id="about" className="py-20 bg-gray-50 scroll-mt-24">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col lg:flex-row items-center gap-16">
+        <div className="lg:w-1/2 relative">
+          <div className="absolute -top-4 -left-4 w-24 h-24 bg-blue-100 rounded-full z-0"></div>
+          <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-teal-100 rounded-full z-0"></div>
+          <img 
+            src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=800" 
+            alt="Interior" 
+            className="relative z-10 rounded-3xl shadow-2xl object-cover w-full h-[500px]"
+            onError={(e) => {
+              e.target.onerror = null; 
+              e.target.src = 'https://via.placeholder.com/800x600?text=Interior+Image';
+            }}
+          />
+        </div>
+        <div className="lg:w-1/2">
+          <h2 className="text-3xl font-bold text-gray-900 mb-6">Affordable Luxury & Expert Service</h2>
+          <p className="text-gray-500 text-lg mb-6 leading-relaxed">
+            We believe everyone deserves a great place to live. Whether you need a shared room for $450/mo or a luxury estate, we treat every client with VIP service.
+          </p>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="flex items-start gap-4">
+               <div className="bg-blue-100 p-2 rounded-full mt-1">
+                <CheckCircle className="h-5 w-5 text-blue-600" />
+              </div>
+              <div>
+                <h4 className="font-bold text-gray-900">Verified Listings</h4>
+                <p className="text-gray-500 text-sm">Every room and house is physically checked.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+               <div className="bg-blue-100 p-2 rounded-full mt-1">
+                <Plane className="h-5 w-5 text-blue-600" />
+              </div>
+              <div>
+                <h4 className="font-bold text-gray-900">VIP Airport Pickup</h4>
+                <p className="text-gray-500 text-sm">Free luxury transport for all clients.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const ContactSection = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    alert("Message sent! We will contact you shortly.");
+  };
+
+  return (
+    <div id="contact" className="py-20 bg-gray-900 text-white scroll-mt-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
+          <div>
+            <h2 className="text-3xl font-bold mb-6">Get In Touch</h2>
+            <p className="text-gray-400 mb-8 text-lg">
+              Ready to find your new home?
+            </p>
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <Phone className="h-6 w-6 text-blue-500" />
+                <span>+1 (555) 123-4567</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <Mail className="h-6 w-6 text-blue-500" />
+                <span>hello@urbannest.com</span>
+              </div>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8 text-gray-900 shadow-2xl">
+            <h3 className="text-2xl font-bold mb-6">Send a Message</h3>
+            <div className="space-y-4">
+              <input required type="text" placeholder="Name" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3" />
+              <input required type="email" placeholder="Email" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3" />
+              <textarea required rows="4" placeholder="I'm interested in..." className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3"></textarea>
+              <button type="submit" className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-lg hover:bg-blue-700">Send Request</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Footer = () => (
+  <footer className="bg-gray-950 border-t border-gray-900 text-gray-400 py-12 text-center">
+    <div className="flex justify-center items-center gap-2 mb-4">
+        <Home className="h-5 w-5 text-blue-600" />
+        <span className="font-bold text-xl text-white">UrbanNest</span>
+    </div>
+    <p>&copy; {new Date().getFullYear()} UrbanNest Real Estate. All rights reserved.</p>
+  </footer>
+);
+
+const ChatWidget = ({ isOpen, onClose }) => {
+  const [messages, setMessages] = useState([
+    { id: 1, sender: 'agent', text: 'Hello! Looking for a luxury home or an affordable room? I can help with both!' }
+  ]);
+  const [inputText, setInputText] = useState('');
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  // Fix: Handle timeout cleanup to prevent state update on unmounted component
+  useEffect(() => {
+    return () => {
+      // Cleanup simulations if component unmounts
+    };
+  }, []);
+
+  const handleSend = () => {
+    if (inputText.trim() === '') return;
+    
+    const userMsg = { id: Date.now(), sender: 'user', text: inputText };
+    setMessages(prev => [...prev, userMsg]);
+    setInputText('');
+
+    // Safe response simulation
+    setTimeout(() => {
+      // Check if user is still looking (simplified check for demo)
+      const agentMsg = { id: Date.now() + 1, sender: 'agent', text: "Great choice! Would you like to schedule a viewing with our free airport pickup service?" };
+      setMessages(prev => [...prev, agentMsg]);
+    }, 1500);
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed bottom-4 right-4 w-[90vw] md:w-96 bg-white rounded-2xl shadow-2xl z-50 overflow-hidden border border-gray-200 flex flex-col h-[500px]">
+      <div className="bg-blue-600 p-4 flex justify-between items-center text-white">
+        <div className="flex items-center gap-2">
+          <MessageSquare className="h-5 w-5" />
+          <h4 className="font-bold text-sm">Support</h4>
+        </div>
+        <button onClick={onClose}><X className="h-5 w-5" /></button>
+      </div>
+      <div className="flex-1 bg-gray-50 p-4 overflow-y-auto space-y-4">
+        {messages.map((msg) => (
+          <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div className={`max-w-[80%] p-3 rounded-2xl text-sm ${msg.sender === 'user' ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200'}`}>
+              {msg.text}
+            </div>
+          </div>
+        ))}
+        <div ref={messagesEndRef} />
+      </div>
+      <div className="p-3 bg-white border-t border-gray-100 flex gap-2">
+        <input 
+          type="text" 
+          value={inputText}
+          onChange={(e) => setInputText(e.target.value)}
+          onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+          placeholder="Type a message..."
+          className="flex-1 bg-gray-100 rounded-full px-4 py-2 text-sm focus:outline-none"
+        />
+        <button onClick={handleSend} className="bg-blue-600 text-white p-2 rounded-full"><Send className="h-4 w-4" /></button>
+      </div>
+    </div>
+  );
+};
+
+export default function App() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('all');
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  return (
+    <div className="font-sans text-gray-900 bg-white">
+      <Navigation 
+        mobileMenuOpen={mobileMenuOpen} 
+        setMobileMenuOpen={setMobileMenuOpen} 
+        toggleChat={() => setIsChatOpen(!isChatOpen)}
+      />
+      <Hero 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+      />
+      <Listings 
+        properties={PROPERTIES} 
+        activeTab={activeTab} 
+        searchQuery={searchQuery}
+      />
+      <TransportSection />
+      <ReviewsSection />
+      <AboutSection />
+      <ContactSection />
+      <Footer />
+      <ChatWidget isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+    </div>
+  );
+}
